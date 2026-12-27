@@ -1,0 +1,20 @@
+{
+  "name": "fanie",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "3.3.0",
+    "three": "0.170.0",
+    "uiohook-napi": "1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "uiohook-napi@1.5.4": true
+  }
+}

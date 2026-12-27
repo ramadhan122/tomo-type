@@ -1,0 +1,21 @@
+# dependensi, dipasang ulang dengan npm install
+node_modules/
+
+# model karakter milik masing-masing
+*.vrm
+*.vroid
+*.blend
+*.blend1
+
+# hasil build
+dist/
+out/
+
+model/
+# log dan file sampah
+*.log
+*.zip
+*.bak
+.env
+.DS_Store
+Thumbs.db
