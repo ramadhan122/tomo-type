@@ -19,13 +19,13 @@ app.whenReady().then(() => {
   win.loadFile('index.html');
   const send = (type, value) => { if (!win.isDestroyed()) win.webContents.send('input', type, value); };
 
-  ipcMain.handle('model', () => fs.readFileSync(path.join(__dirname, 'model/model.vrm')));
+  ipcMain.handle('model', () => fs.readFileSync(path.join(__dirname, 'model/HoshimiMiyabi.vrm')));
   uIOhook.on('keydown', e => send('down', names[e.keycode] || 'other'));
   uIOhook.on('keyup', e => send('up', names[e.keycode] || 'other'));
   uIOhook.on('mousedown', () => send('click', true));
   uIOhook.on('mouseup', () => send('click', false));
 
-  
+
   uIOhook.start();
 
   // posisi kursor dikirim hanya saat berubah
@@ -37,7 +37,7 @@ app.whenReady().then(() => {
     const key = v.x.toFixed(3) + v.y.toFixed(3);
     if (key !== last) { last = key; send('mouse', v); }
   }, 33);
- 
+
   globalShortcut.register('CommandOrControl+Shift+Q', () => app.quit());
 });
 app.on('will-quit', () => { uIOhook.stop(); globalShortcut.unregisterAll(); });

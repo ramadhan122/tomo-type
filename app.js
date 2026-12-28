@@ -267,7 +267,7 @@ async function main() {
 
     // mouse dibalik karena dilihat dari sisi karakter
     mouseMesh.position.set(padX + (0.5 - mouse.x) * 0.11 * k, top + 0.031 * k,
-                           front + (0.5 - mouse.y) * 0.09 * k);
+      front + (0.5 - mouse.y) * 0.09 * k);
     const goalR = mouseMesh.position.clone().add(V(0, (mouse.click ? 0.026 : 0.029) * k, -0.025 * k));
 
     const smooth = 1 - Math.exp(-25 * dt);
@@ -297,7 +297,7 @@ async function main() {
       // tidur: tangan menyilang di tengah meja, yang kanan menumpuk di atas
       const onTop = arm.side < 0;
       const bed = V(arm.side * R * 0.18, top + (onTop ? 0.075 : 0.045) * k,
-                    front - (onTop ? 0.04 : 0.08) * k);
+        front - (onTop ? 0.04 : 0.08) * k);
       const wrist = arm.now.clone().sub(arm.offset).lerp(bed, nap);
       reach(arm, wrist, nap);
       const turn = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -arm.side * Math.PI / 2 * nap);
