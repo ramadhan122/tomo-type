@@ -101,18 +101,67 @@ async function main() {
   box(scene, 1.1 * k, 0.5, 0.02, 0xd9b583, 0, top - 0.29, front + 0.16 * k);
 
   // keyboard, dilihat dari sisi karakter: q di kiri karakter, spasi dekat badan
-  const board = new THREE.Group();
-  board.position.set(R * 0.4, top, front);
-  board.scale.setScalar(k);
-  scene.add(board);
-  box(board, 0.3, 0.012, 0.15, 0x4a4560, 0, 0.006, 0);
-  const keys = {};
-  ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach((row, r) => {
-    [...row].forEach((ch, c) => {
-      keys[ch] = box(board, 0.023, 0.012, 0.023, 0xffffff, 0.12 - c * 0.027 - r * 0.008, 0.018, 0.052 - r * 0.027);
-    });
-  });
-  keys.space = box(board, 0.13, 0.012, 0.022, 0xffffff, 0, 0.018, -0.056);
+const board = new THREE.Group();
+board.position.set(R * 0.4, top, front);
+board.scale.setScalar(k);
+scene.add(board);
+
+// Layout keyboard 65% + F1-F12
+// Format: nama atau nama:lebar
+const keys = {};
+const U = 0.021;
+
+const LAYOUT = [
+  'escape f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12',
+  '1 2 3 4 5 6 7 8 9 0 minus equal backspace:2 delete',
+  'tab:1.5 q w e r t y u i o p bracketleft bracketright backslash:1.5 pageup',
+  'capslock:1.75 a s d f g h j k l semicolon quote enter:2.25 pagedown',
+  'shift:2.25 z x c v b n m comma period slash shiftright:1.75 arrowup end',
+  'ctrl:1.25 meta:1.25 alt:1.25 space:6.25 altright fn ctrlright arrowleft arrowdown arrowright'
+];
+
+// Alas keyboard
+box(
+  board,
+  16 * U + 0.012,
+  0.012,
+  6 * U + 0.012,
+  0x4a4560,
+  0,
+  0.006,
+  0
+);
+
+// Membuat tombol
+LAYOUT.forEach((row, r) => {
+  let x = 0;
+
+  for (const item of row.split(' ')) {
+    const [key, width = 1] = item.split(':');
+    const w = Number(width);
+
+    const color =
+      key.length === 1 || key === 'space'
+        ? 0xffffff
+        : 0xb9b4d6;
+
+    const mesh = box(
+      board,
+      w * U - 0.003,
+      0.012,
+      U - 0.003,
+      color,
+      (8 - x - w / 2) * U,
+      0.018,
+      (2.5 - r) * U
+    );
+
+    mesh.userData.color = color;
+    keys[key] = mesh;
+
+    x += w;
+  }
+});
 
   // mouse dan alasnya
   const padX = -R * 0.45;
@@ -222,7 +271,7 @@ async function main() {
   const lastKey = V();
 
   // tidur
-  const TIDUR_SETELAH = 15;   // detik tanpa keyboard dan mouse
+  const TIDUR_SETELAH = 60;   // detik tanpa keyboard dan mouse
   let asleep = false, nap = 0, lastAct = 0, wokeAt = -10, lastMouse = '';
   const bubble = (text, size) => {
     const el = document.createElement('div');
@@ -242,15 +291,12 @@ async function main() {
     for (const [n, mesh] of Object.entries(keys)) {
       const on = pressed.includes(n) || n === name;
       mesh.position.y = on ? 0.012 : 0.018;
-      mesh.material.color.set(on ? 0xffd166 : 0xffffff);
+      mesh.material.color.set(on ? 0xffd166 : mesh.userData.color);
     }
 
     let goal;
     if (keys[name]) goal = keys[name].getWorldPosition(V()).add(V(0, 0.008 * k, 0));
-    else {
-      const edge = name && /shift|ctrl|tab|caps|alt|esc/.test(name) ? 0.14 : name ? -0.11 : 0;
-      goal = board.localToWorld(V(edge, name ? 0.025 : 0.06, 0));
-    }
+    else goal = board.localToWorld(V(0, name ? 0.025 : 0.06, 0));
 
     if (name) {
       lastType = t;
@@ -267,7 +313,7 @@ async function main() {
 
     // mouse dibalik karena dilihat dari sisi karakter
     mouseMesh.position.set(padX + (0.5 - mouse.x) * 0.11 * k, top + 0.031 * k,
-      front + (0.5 - mouse.y) * 0.09 * k);
+                           front + (0.5 - mouse.y) * 0.09 * k);
     const goalR = mouseMesh.position.clone().add(V(0, (mouse.click ? 0.026 : 0.029) * k, -0.025 * k));
 
     const smooth = 1 - Math.exp(-25 * dt);
@@ -297,7 +343,7 @@ async function main() {
       // tidur: tangan menyilang di tengah meja, yang kanan menumpuk di atas
       const onTop = arm.side < 0;
       const bed = V(arm.side * R * 0.18, top + (onTop ? 0.075 : 0.045) * k,
-        front - (onTop ? 0.04 : 0.08) * k);
+                    front - (onTop ? 0.04 : 0.08) * k);
       const wrist = arm.now.clone().sub(arm.offset).lerp(bed, nap);
       reach(arm, wrist, nap);
       const turn = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -arm.side * Math.PI / 2 * nap);
